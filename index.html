@@ -1,4 +1,4 @@
-<!doctype html>
+check<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -116,6 +116,10 @@
     .tcol-1{justify-content:center}
     .tcol-2{justify-content:space-around}
     .tcol-3{justify-content:space-between}
+    .tcol-4{justify-content:space-between}
+    /* 5th-generation cells only appear when a 5-generation template is selected */
+    .gen5-col{display:none}
+    body.show-gen5 .gen5-col{display:flex}
     .num-cell{background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:10px}
     .num-cell-label{display:block;font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
     .cell-actions{display:none;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
@@ -165,6 +169,13 @@
     .swatch:hover{outline:2px solid var(--accent);outline-offset:1px}
     .swatch.none{background:repeating-linear-gradient(45deg,#2a2a2a 0 5px,#4a4a4a 5px 10px)}
     .swatch.custom{width:30px;background:#8ce99a}
+    /* Template 3 colour options (header / logo panel / body) */
+    .tpl3-color-ctrl{margin:0 0 12px;padding:12px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2)}
+    .tpl3cc-title{font-size:.78rem;color:var(--sub);margin-bottom:10px}
+    .tpl3cc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+    .tpl3cc-row:last-of-type{margin-bottom:12px}
+    .tpl3cc-label{width:72px;font-size:.82rem;color:var(--ink);font-weight:600}
+    .tpl3cc-custom{width:30px;height:24px;padding:0;border:1px solid var(--line-2);border-radius:5px;background:none;cursor:pointer}
     .ov-box{border-radius:4px}
     .tpl-stage.color-mode .ov{pointer-events:auto;cursor:pointer}
     .tpl-stage.color-mode .ov-box{outline:1px dashed rgba(77,210,245,.55);outline-offset:-1px}
@@ -183,6 +194,10 @@
 
     .ov-logo img{width:100%;height:100%;object-fit:contain;display:block}
     .ov-title .ov-text{font-family:'Inter',sans-serif;font-weight:700;text-align:center;font-size:2.4cqw;text-transform:uppercase;letter-spacing:.02em;padding:0;color:#000}
+    /* Template 3 has a dark maroon header, so the pedigree number is white there */
+    body.tpl3 .ov-title .ov-text{color:#fff}
+    /* Template 3 shows the fancier details at the top, centered under the pedigree number */
+    body.tpl3 .ov-footer .ov-text{text-align:center}
     .ov-footer .ov-text{font-size:1.45cqw;line-height:1.25}
     .ov-footer .ft-loft{font-weight:700;font-size:1.25em}
     .ov-footer .ft-b{font-weight:700}
@@ -310,6 +325,12 @@
           <button class="dropdown-item" role="menuitem" data-template="template-2.png" data-name="Template 2">
             <img src="template-2.png" alt="" class="tpl-thumb" /><span>Template 2</span>
           </button>
+          <button class="dropdown-item" role="menuitem" data-template="template-3.jpeg" data-name="Template 3">
+            <img src="template-3.jpeg" alt="" class="tpl-thumb" /><span>Template 3</span>
+          </button>
+          <button class="dropdown-item" role="menuitem" data-template="template-4.png" data-name="Template 4">
+            <img src="template-4.png" alt="" class="tpl-thumb" /><span>Template 4</span>
+          </button>
           <button class="dropdown-item" role="menuitem" data-template="" data-name="None">
             <span class="tpl-thumb tpl-none">✕</span><span>None</span>
           </button>
@@ -326,6 +347,14 @@
       <div class="color-ctrl">
         <label><input type="checkbox" id="colorMode" /> Colour mode (tap a box, then a colour)</label>
         <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="tpl3-color-ctrl" id="tpl3ColorCtrl" style="display:none">
+        <div class="tpl3cc-title">Template 3 colours — pick a part, then a swatch or custom colour</div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Header</span><span class="swatches" data-part="header"></span><input type="color" class="tpl3cc-custom" data-part="header" title="Custom header colour" /></div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Logo panel</span><span class="swatches" data-part="logo"></span><input type="color" class="tpl3cc-custom" data-part="logo" title="Custom logo-panel colour" /></div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Body</span><span class="swatches" data-part="body"></span><input type="color" class="tpl3cc-custom" data-part="body" title="Custom body colour" /></div>
+        <button class="btn-mini" id="tpl3ColorReset" type="button">Reset colours</button>
       </div>
 
       <div class="tpl-stage" id="stage">
@@ -371,6 +400,23 @@
     { key:'mfm', label:"Mother › Father › Mother", group:'formGen3' },
     { key:'mmf', label:"Mother › Mother › Father", group:'formGen3' },
     { key:'mmm', label:"Mother › Mother › Mother", group:'formGen3' },
+    // gen 5 — great-great-grandparents (only used by 5-generation templates)
+    { key:'ffff', label:"Father › Father › Father › Father", group:'formGen4' },
+    { key:'fffm', label:"Father › Father › Father › Mother", group:'formGen4' },
+    { key:'ffmf', label:"Father › Father › Mother › Father", group:'formGen4' },
+    { key:'ffmm', label:"Father › Father › Mother › Mother", group:'formGen4' },
+    { key:'fmff', label:"Father › Mother › Father › Father", group:'formGen4' },
+    { key:'fmfm', label:"Father › Mother › Father › Mother", group:'formGen4' },
+    { key:'fmmf', label:"Father › Mother › Mother › Father", group:'formGen4' },
+    { key:'fmmm', label:"Father › Mother › Mother › Mother", group:'formGen4' },
+    { key:'mfff', label:"Mother › Father › Father › Father", group:'formGen4' },
+    { key:'mffm', label:"Mother › Father › Father › Mother", group:'formGen4' },
+    { key:'mfmf', label:"Mother › Father › Mother › Father", group:'formGen4' },
+    { key:'mfmm', label:"Mother › Father › Mother › Mother", group:'formGen4' },
+    { key:'mmff', label:"Mother › Mother › Father › Father", group:'formGen4' },
+    { key:'mmfm', label:"Mother › Mother › Father › Mother", group:'formGen4' },
+    { key:'mmmf', label:"Mother › Mother › Mother › Father", group:'formGen4' },
+    { key:'mmmm', label:"Mother › Mother › Mother › Mother", group:'formGen4' },
   ];
 
   // ---------- TEMPLATES (title prefix + default positions, % of image) ----------
@@ -420,6 +466,75 @@
         mmf:{left:74,top:78,width:25,height:11},
         mmm:{left:74,top:90,width:25,height:11},
       }
+    },
+    // Template 3 — 4-generation pedigree, 15 boxes (maroon header + cream logo box).
+    'template-3.jpeg': {
+      title:'PEDIGREE : ',
+      pos:{
+        title:{left:8,top:2,width:84,height:5.5},
+        logo:{left:2.5,top:2.5,width:25,height:14},
+        footer:{left:20,top:9,width:60,height:11},
+        subject:{left:3,top:45,width:24,height:21},
+        f:{left:15,top:24,width:24,height:18},
+        m:{left:15,top:68,width:24,height:18},
+        ff:{left:44,top:13,width:25,height:19},
+        fm:{left:44,top:35,width:25,height:19},
+        mf:{left:44,top:57,width:25,height:19},
+        mm:{left:44,top:78,width:25,height:19},
+        fff:{left:73,top:14,width:25,height:8},
+        ffm:{left:73,top:25,width:25,height:8},
+        fmf:{left:73,top:36,width:25,height:8},
+        fmm:{left:73,top:47,width:25,height:8},
+        mff:{left:73,top:58,width:25,height:8},
+        mfm:{left:73,top:69,width:25,height:8},
+        mmf:{left:73,top:79,width:25,height:8},
+        mmm:{left:73,top:90,width:25,height:8},
+      }
+    },
+    // Template 4 — 5-generation pedigree, 31 boxes (subject + 2 + 4 + 8 + 16).
+    'template-4.png': {
+      title:'PEDIGREE : ',
+      pos:{
+        logo:{left:0.5,top:1,width:13,height:9},
+        title:{left:8,top:1,width:84,height:5},
+        footer:{left:0.5,top:88,width:33,height:11},
+        // gen 1
+        subject:{left:0.5,top:40,width:21,height:21},
+        // gen 2 — parents
+        f:{left:8,top:15,width:21,height:23},
+        m:{left:8,top:63,width:21,height:23},
+        // gen 3 — grandparents
+        ff:{left:31,top:6, width:21,height:19},
+        fm:{left:31,top:26,width:21,height:19},
+        mf:{left:31,top:50,width:21,height:19},
+        mm:{left:31,top:75,width:21,height:19},
+        // gen 4 — great-grandparents
+        fff:{left:54,top:5, width:20,height:9},
+        ffm:{left:54,top:17,width:20,height:9},
+        fmf:{left:54,top:27,width:20,height:9},
+        fmm:{left:54,top:39,width:20,height:9},
+        mff:{left:54,top:51,width:20,height:9},
+        mfm:{left:54,top:63,width:20,height:9},
+        mmf:{left:54,top:76,width:20,height:9},
+        mmm:{left:54,top:88,width:20,height:9},
+        // gen 5 — great-great-grandparents
+        ffff:{left:78,top:4.5, width:20,height:5},
+        fffm:{left:78,top:10,  width:20,height:5},
+        ffmf:{left:78,top:16.5,width:20,height:5},
+        ffmm:{left:78,top:22,  width:20,height:5},
+        fmff:{left:78,top:26.5,width:20,height:5},
+        fmfm:{left:78,top:32,  width:20,height:5},
+        fmmf:{left:78,top:38.5,width:20,height:5},
+        fmmm:{left:78,top:44,  width:20,height:5},
+        mfff:{left:78,top:50.5,width:20,height:5},
+        mffm:{left:78,top:56,  width:20,height:5},
+        mfmf:{left:78,top:62.5,width:20,height:5},
+        mfmm:{left:78,top:68,  width:20,height:5},
+        mmff:{left:78,top:75.5,width:20,height:5},
+        mmfm:{left:78,top:81,  width:20,height:5},
+        mmmf:{left:78,top:87.5,width:20,height:5},
+        mmmm:{left:78,top:93,  width:20,height:5},
+      }
     }
   };
 
@@ -468,7 +583,7 @@
     ['mmf',"Mother's Mother's Father"],['mmm',"Mother's Mother's Mother"]
   ];
 
-  // ---------- BUILD OVERLAYS (all 15 boxes) ----------
+  // ---------- BUILD OVERLAYS (one per bird; up to 31 for 5-generation templates) ----------
   BIRDS.forEach(b=>{
     const ov=document.createElement('div');
     ov.className='ov ov-box';ov.id='ov-'+b.key;
@@ -489,12 +604,16 @@
   const FATHER_TREE={
     col1:[['f','Father']],
     col2:[['ff','Grand Father'],['fm','Grand Mother']],
-    col3:[['fff','Great Grand Father'],['ffm','Great Grand Mother'],['fmf','Great Grand Father'],['fmm','Great Grand Mother']]
+    col3:[['fff','Great Grand Father'],['ffm','Great Grand Mother'],['fmf','Great Grand Father'],['fmm','Great Grand Mother']],
+    col4:[['ffff','GG Grand Father'],['fffm','GG Grand Mother'],['ffmf','GG Grand Father'],['ffmm','GG Grand Mother'],
+          ['fmff','GG Grand Father'],['fmfm','GG Grand Mother'],['fmmf','GG Grand Father'],['fmmm','GG Grand Mother']]
   };
   const MOTHER_TREE={
     col1:[['m','Mother']],
     col2:[['mf','Grand Father'],['mm','Grand Mother']],
-    col3:[['mff','Great Grand Father'],['mfm','Great Grand Mother'],['mmf','Great Grand Father'],['mmm','Great Grand Mother']]
+    col3:[['mff','Great Grand Father'],['mfm','Great Grand Mother'],['mmf','Great Grand Father'],['mmm','Great Grand Mother']],
+    col4:[['mfff','GG Grand Father'],['mffm','GG Grand Mother'],['mfmf','GG Grand Father'],['mfmm','GG Grand Mother'],
+          ['mmff','GG Grand Father'],['mmfm','GG Grand Mother'],['mmmf','GG Grand Father'],['mmmm','GG Grand Mother']]
   };
   function cellHtml(key,label){
     return `<div class="num-cell">`+
@@ -505,7 +624,9 @@
   }
   function buildTree(containerId,tree){
     const col=(cls,items)=>`<div class="tcol ${cls}">`+items.map(([k,l])=>cellHtml(k,l)).join('')+`</div>`;
-    $(containerId).innerHTML=`<div class="tree">`+col('tcol-1',tree.col1)+col('tcol-2',tree.col2)+col('tcol-3',tree.col3)+`</div>`;
+    let html=col('tcol-1',tree.col1)+col('tcol-2',tree.col2)+col('tcol-3',tree.col3);
+    if(tree.col4) html+=col('tcol-4 gen5-col',tree.col4);
+    $(containerId).innerHTML=`<div class="tree">`+html+`</div>`;
   }
   buildTree('fatherCells',FATHER_TREE);
   buildTree('motherCells',MOTHER_TREE);
@@ -1000,16 +1121,30 @@
     let f='';
     if(loft) f+=`<div class="ft-loft">${esc(loft)}</div>`;
     if(owner) f+=`<div class="ft-b">${esc(owner)}</div>`;
-    if(addr.trim()) f+=`<div>${esc(addr)}</div>`;
-    if(phone) f+=`<div>CONTACT - ${esc(phone)}</div>`;
-    if(email) f+=`<div>MAIL ID - ${esc(email)}</div>`;
+    if(current==='template-3.jpeg'){
+      // Template 3: address on one line, and phone + email together on one line
+      if(addr.trim()) f+=`<div>${esc(addr.replace(/\s*\n+\s*/g,', ').trim())}</div>`;
+      const contact=[];
+      if(phone) contact.push('CONTACT - '+esc(phone));
+      if(email) contact.push('MAIL ID - '+esc(email));
+      if(contact.length) f+=`<div>${contact.join('&nbsp;&nbsp;|&nbsp;&nbsp;')}</div>`;
+    } else {
+      if(addr.trim()) f+=`<div>${esc(addr)}</div>`;
+      if(phone) f+=`<div>CONTACT - ${esc(phone)}</div>`;
+      if(email) f+=`<div>MAIL ID - ${esc(email)}</div>`;
+    }
     footerText.innerHTML=f;
   }
 
   function positionAll(){
     if(!current) return;
     ['title','logo','footer'].forEach(k=>applyPos($('ov-'+k),getPos(k)));
-    BIRDS.forEach(b=>applyPos($('ov-'+b.key),getPos(b.key)));
+    const pos=TEMPLATES[current].pos;
+    BIRDS.forEach(b=>{
+      const ov=$('ov-'+b.key);
+      if(pos[b.key]){ ov.style.display=''; applyPos(ov,getPos(b.key)); }
+      else { ov.style.display='none'; }      // box not used by this template
+    });
     applyColors();
   }
   function applyColors(){
@@ -1018,11 +1153,122 @@
     BIRDS.forEach(b=>{ const ov=$('ov-'+b.key); if(ov) ov.style.background=cmap[b.key]||''; });
   }
 
+  // ---------- TEMPLATE 3 RECOLOUR (header / logo panel / body) ----------
+  // Template 3 is a flat JPEG, so we recolour its three regions on a canvas at
+  // runtime: classify each pixel and remap maroon->header, cream->logo, grey->body,
+  // leaving the black outlines/connectors and the white box interiors untouched.
+  const TPL3_FILE='template-3.jpeg';
+  const TPL3_DEFAULTS={header:'#6d1917', logo:'#fdfae9', body:'#ededed'};
+  let tpl3Colors=loadTpl3Colors();
+  let tpl3Src=null, tpl3Canvas=null, tpl3BgMask=null;
+  function loadTpl3Colors(){try{return Object.assign({},TPL3_DEFAULTS,JSON.parse(localStorage.getItem('pedi_tpl3_colors')||'{}'));}catch(e){return Object.assign({},TPL3_DEFAULTS);}}
+  function persistTpl3Colors(){localStorage.setItem('pedi_tpl3_colors',JSON.stringify(tpl3Colors));}
+  function hexToRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+  // Header and cream panel are solid flat colours, so a per-pixel rule works for them.
+  function classifyTpl3(r,g,b){
+    if(Math.max(r,g,b)<90) return null;                                        // black lines / text
+    if(Math.min(r,g,b)>=248) return null;                                      // white box interior
+    if(r>70 && r<190 && g<80 && b<80 && (r-Math.max(g,b))>30) return 'header';  // maroon header
+    if(r>=245 && g>=238 && b>=215 && b<=244 && (r-b)>=8) return 'logo';         // cream logo panel
+    return null;
+  }
+  // The grey body has paper texture, so pixel rules leave speckles. Instead we
+  // flood-fill the connected background from the image edges through light,
+  // near-neutral pixels. It stops at the black outlines (dark), the maroon header
+  // and the cream panel (not neutral), so it never enters the boxes and covers
+  // every speckle -> one solid colour.
+  function computeTpl3BgMask(data,W,H){
+    const N=W*H, light=new Uint8Array(N);
+    for(let i=0,p=0;i<N;i++,p+=4){
+      const r=data[p],g=data[p+1],b=data[p+2];
+      const br=0.299*r+0.587*g+0.114*b, mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+      light[i]=(br>=180 && (mx-mn)<=16)?1:0;
+    }
+    const bg=new Uint8Array(N), q=new Int32Array(N); let qs=0,qe=0;
+    const seed=i=>{ if(light[i] && !bg[i]){ bg[i]=1; q[qe++]=i; } };
+    for(let x=0;x<W;x++){ seed(x); seed((H-1)*W+x); }
+    for(let y=0;y<H;y++){ seed(y*W); seed(y*W+W-1); }
+    while(qs<qe){
+      const i=q[qs++], x=i%W, y=(i/W)|0;
+      if(x>0)seed(i-1); if(x<W-1)seed(i+1); if(y>0)seed(i-W); if(y<H-1)seed(i+W);
+    }
+    return bg;
+  }
+  function ensureTpl3Loaded(cb){
+    if(tpl3Src){ if(cb)cb(); return; }
+    const img=new Image();
+    img.onload=()=>{
+      tpl3Canvas=document.createElement('canvas');
+      tpl3Canvas.width=img.naturalWidth; tpl3Canvas.height=img.naturalHeight;
+      const ctx=tpl3Canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      try{
+        tpl3Src=ctx.getImageData(0,0,tpl3Canvas.width,tpl3Canvas.height);
+        tpl3BgMask=computeTpl3BgMask(tpl3Src.data,tpl3Canvas.width,tpl3Canvas.height);
+      }catch(e){ tpl3Src=null; tpl3BgMask=null; }
+      if(cb)cb();
+    };
+    img.onerror=()=>{ if(cb)cb(); };
+    img.src=TPL3_FILE;
+  }
+  function renderTpl3(){
+    if(!tpl3Src){ stageImg.src=TPL3_FILE; return; }                            // fallback to raw image
+    const src=tpl3Src.data, ctx=tpl3Canvas.getContext('2d');
+    const out=ctx.createImageData(tpl3Src.width,tpl3Src.height), d=out.data;
+    const H=hexToRgb(tpl3Colors.header), L=hexToRgb(tpl3Colors.logo), B=hexToRgb(tpl3Colors.body);
+    for(let i=0,idx=0;i<src.length;i+=4,idx++){
+      const r=src[i],g=src[i+1],b=src[i+2];
+      let c=null;
+      if(tpl3BgMask && tpl3BgMask[idx]) c=B;                                    // solid body
+      else { const cls=classifyTpl3(r,g,b); c = cls==='header'?H : cls==='logo'?L : null; }
+      if(c){ d[i]=c[0]; d[i+1]=c[1]; d[i+2]=c[2]; } else { d[i]=r; d[i+1]=g; d[i+2]=b; }
+      d[i+3]=src[i+3];
+    }
+    ctx.putImageData(out,0,0);
+    stageImg.src=tpl3Canvas.toDataURL('image/png');
+  }
+  function setTpl3Color(part,col){
+    if(!col) return;
+    tpl3Colors[part]=col; persistTpl3Colors();
+    const inp=document.querySelector('.tpl3cc-custom[data-part="'+part+'"]'); if(inp) inp.value=col;
+    if(current===TPL3_FILE) renderTpl3();
+  }
+  (function(){
+    const panel=$('tpl3ColorCtrl'); if(!panel) return;
+    const PRESETS=['#6d1917','#1f3a5f','#2e5d34','#4a235a','#7a4a12','#0e4f4a','#111111','#8a8a8a','#ededed','#fdfae9','#ffffff'];
+    panel.querySelectorAll('.swatches').forEach(wrap=>{
+      const part=wrap.dataset.part;
+      PRESETS.forEach(col=>{
+        const b=document.createElement('button'); b.type='button'; b.className='swatch'; b.style.background=col; b.title=col;
+        b.addEventListener('click',()=>setTpl3Color(part,col));
+        wrap.appendChild(b);
+      });
+    });
+    panel.querySelectorAll('.tpl3cc-custom').forEach(inp=>{
+      inp.value=tpl3Colors[inp.dataset.part]||'#ffffff';
+      inp.addEventListener('input',()=>setTpl3Color(inp.dataset.part,inp.value));
+    });
+    $('tpl3ColorReset').addEventListener('click',()=>{
+      tpl3Colors=Object.assign({},TPL3_DEFAULTS); persistTpl3Colors();
+      panel.querySelectorAll('.tpl3cc-custom').forEach(inp=>inp.value=tpl3Colors[inp.dataset.part]);
+      if(current===TPL3_FILE) renderTpl3();
+      showToast('Template 3 colours reset');
+    });
+  })();
+
   // ---------- SELECT TEMPLATE ----------
   function selectTemplate(file){
     current=file||null;
+    // reveal the 5th-generation input cells only for 5-generation templates
+    const gen5 = !!(current && TEMPLATES[current] && TEMPLATES[current].pos.ffff);
+    document.body.classList.toggle('show-gen5', gen5);
+    const isT3 = current===TPL3_FILE;
+    document.body.classList.toggle('tpl3', isT3);
+    const t3ctrl=$('tpl3ColorCtrl'); if(t3ctrl) t3ctrl.style.display=isT3?'block':'none';
     if(current){
-      stageImg.src=current;stageImg.style.display='block';stageEmpty.style.display='none';
+      stageImg.style.display='block';stageEmpty.style.display='none';
+      if(isT3){ ensureTpl3Loaded(renderTpl3); }   // recoloured version
+      else { stageImg.src=current; }
       positionAll();renderAll();
     } else {
       stageImg.style.display='none';stageEmpty.style.display='grid';
@@ -1183,6 +1429,23 @@
   const toast=$('toast');
   function showToast(m){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);}
 
+})();
+</script>
+
+<!-- Dev live-reload: on localhost only, auto-refresh when index.html changes on disk -->
+<script>
+(function(){
+  if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  let last=null;
+  setInterval(function(){
+    fetch(location.pathname+'?_lr='+Date.now(),{method:'HEAD',cache:'no-store'})
+      .then(function(r){
+        var t=r.headers.get('Last-Modified')||r.headers.get('ETag');
+        if(t && last && t!==last){ location.reload(); }
+        if(t) last=t;
+      })
+      .catch(function(){});
+  },1000);
 })();
 </script>
 
