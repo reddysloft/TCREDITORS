@@ -163,6 +163,9 @@ check<!doctype html>
     .preview-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
     .preview-head h3{font-size:1rem;color:var(--accent);font-family:'Inter',sans-serif;font-weight:600;letter-spacing:.04em}
     .align-ctrl{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--sub);margin-bottom:10px;flex-wrap:wrap}
+    .size-ctrl{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--sub);margin-bottom:12px;flex-wrap:wrap}
+    .size-ctrl input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+    .size-ctrl .size-val{min-width:40px;text-align:right;color:var(--ink);font-weight:600}
     .align-ctrl label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
     .color-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:.8rem;color:var(--sub)}
     .color-ctrl label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -171,6 +174,10 @@ check<!doctype html>
     .swatch:hover{outline:2px solid var(--accent);outline-offset:1px}
     .swatch.none{background:repeating-linear-gradient(45deg,#2a2a2a 0 5px,#4a4a4a 5px 10px)}
     .swatch.custom{width:30px;background:#8ce99a}
+    .swatch-hex{width:78px;height:24px;background:var(--input);color:var(--input-ink);border:1px solid var(--line-2);border-radius:5px;padding:0 6px;font-family:'Courier Prime','Courier New',monospace;font-size:.74rem;font-weight:700;outline:none}
+    .swatch-hex::placeholder{color:#777;font-weight:500}
+    .swatch-hex:focus{border-color:var(--accent)}
+    .swatch-hex.bad{border-color:#ec1c24}
     /* Template 3 colour options (header / logo panel / body) */
     .tpl3-color-ctrl{margin:0 0 12px;padding:12px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2)}
     .tpl3cc-title{font-size:.78rem;color:var(--sub);margin-bottom:10px}
@@ -193,6 +200,8 @@ check<!doctype html>
     .ov-text .l1{color:#ec1c24;font-weight:700}
     .ov-text .lb{font-weight:700}
     .ov-text .ln{font-weight:400;margin-top:0}
+    /* box text size is adjustable via the Text size control (multiplier of 1cqw) */
+    .ov-box .ov-text{font-size:calc(var(--box-font,1.5) * 1cqw)}
 
     .ov-logo img{width:100%;height:100%;object-fit:contain;display:block}
     .ov-title .ov-text{font-family:'Inter',sans-serif;font-weight:700;text-align:center;font-size:2.4cqw;text-transform:uppercase;letter-spacing:.02em;padding:0;color:#000}
@@ -358,11 +367,18 @@ check<!doctype html>
         <div class="swatches" id="swatches"></div>
       </div>
 
+      <div class="size-ctrl">
+        <label for="textSize">Text size</label>
+        <input type="range" id="textSize" min="0.8" max="2.8" step="0.1" value="1.5" />
+        <span class="size-val" id="textSizeVal">100%</span>
+        <button class="btn-mini" id="textSizeReset" type="button">Reset</button>
+      </div>
+
       <div class="tpl3-color-ctrl" id="tpl3ColorCtrl" style="display:none">
         <div class="tpl3cc-title">Template 3 colours — pick a part, then a swatch or custom colour</div>
-        <div class="tpl3cc-row"><span class="tpl3cc-label">Header</span><span class="swatches" data-part="header"></span><input type="color" class="tpl3cc-custom" data-part="header" title="Custom header colour" /></div>
-        <div class="tpl3cc-row"><span class="tpl3cc-label">Logo panel</span><span class="swatches" data-part="logo"></span><input type="color" class="tpl3cc-custom" data-part="logo" title="Custom logo-panel colour" /></div>
-        <div class="tpl3cc-row"><span class="tpl3cc-label">Body</span><span class="swatches" data-part="body"></span><input type="color" class="tpl3cc-custom" data-part="body" title="Custom body colour" /></div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Header</span><span class="swatches" data-part="header"></span><input type="text" class="swatch-hex" data-part="header" placeholder="#hex" maxlength="7" spellcheck="false" title="Paste or type a colour code, e.g. #6d1917" /></div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Logo panel</span><span class="swatches" data-part="logo"></span><input type="text" class="swatch-hex" data-part="logo" placeholder="#hex" maxlength="7" spellcheck="false" title="Paste or type a colour code, e.g. #fdfae9" /></div>
+        <div class="tpl3cc-row"><span class="tpl3cc-label">Body</span><span class="swatches" data-part="body"></span><input type="text" class="swatch-hex" data-part="body" placeholder="#hex" maxlength="7" spellcheck="false" title="Paste or type a colour code, e.g. #ededed" /></div>
         <button class="btn-mini" id="tpl3ColorReset" type="button">Reset colours</button>
       </div>
 
@@ -1255,7 +1271,7 @@ check<!doctype html>
   function setTpl3Color(part,col){
     if(!col) return;
     tpl3Colors[part]=col; persistTpl3Colors();
-    const inp=document.querySelector('.tpl3cc-custom[data-part="'+part+'"]'); if(inp) inp.value=col;
+    const inp=document.querySelector('.swatch-hex[data-part="'+part+'"]'); if(inp){ inp.value=col; inp.classList.remove('bad'); }
     if(current===TPL3_FILE) renderTpl3();
   }
   (function(){
@@ -1269,13 +1285,20 @@ check<!doctype html>
         wrap.appendChild(b);
       });
     });
-    panel.querySelectorAll('.tpl3cc-custom').forEach(inp=>{
-      inp.value=tpl3Colors[inp.dataset.part]||'#ffffff';
-      inp.addEventListener('input',()=>setTpl3Color(inp.dataset.part,inp.value));
+    const tryHex=(inp)=>{
+      let v=inp.value.trim(); if(!v) return;
+      if(v[0]!=='#') v='#'+v;
+      if(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)){ inp.classList.remove('bad'); setTpl3Color(inp.dataset.part,v); }
+      else inp.classList.add('bad');
+    };
+    panel.querySelectorAll('.swatch-hex').forEach(inp=>{
+      inp.value=tpl3Colors[inp.dataset.part]||'';
+      inp.addEventListener('input',()=>tryHex(inp));
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tryHex(inp); } });
     });
     $('tpl3ColorReset').addEventListener('click',()=>{
       tpl3Colors=Object.assign({},TPL3_DEFAULTS); persistTpl3Colors();
-      panel.querySelectorAll('.tpl3cc-custom').forEach(inp=>inp.value=tpl3Colors[inp.dataset.part]);
+      panel.querySelectorAll('.swatch-hex').forEach(inp=>{ inp.value=tpl3Colors[inp.dataset.part]; inp.classList.remove('bad'); });
       if(current===TPL3_FILE) renderTpl3();
       showToast('Template 3 colours reset');
     });
@@ -1347,6 +1370,20 @@ check<!doctype html>
     delete saved[current];persist();positionAll();showToast('Positions reset');
   });
 
+  // ---------- TEXT SIZE ----------
+  (function(){
+    const DEFAULT=1.5, slider=$('textSize'), val=$('textSizeVal');
+    let size=parseFloat(localStorage.getItem('pedi_box_font'))||DEFAULT;
+    function apply(){
+      stage.style.setProperty('--box-font', size);
+      if(slider) slider.value=size;
+      if(val) val.textContent=Math.round(size/DEFAULT*100)+'%';
+    }
+    apply();
+    if(slider) slider.addEventListener('input',()=>{ size=parseFloat(slider.value)||DEFAULT; localStorage.setItem('pedi_box_font',String(size)); apply(); });
+    const rst=$('textSizeReset'); if(rst) rst.addEventListener('click',()=>{ size=DEFAULT; localStorage.setItem('pedi_box_font',String(size)); apply(); });
+  })();
+
   // ---------- COLOUR MODE ----------
   function applyColor(color){
     if(!current){showToast('Pick a template first');return;}
@@ -1367,10 +1404,19 @@ check<!doctype html>
       b.addEventListener('click',()=>applyColor(col));
       wrap.appendChild(b);
     });
-    const custom=document.createElement('input');
-    custom.type='color'; custom.className='swatch custom'; custom.value='#8ce99a'; custom.title='Custom colour';
-    custom.addEventListener('input',()=>applyColor(custom.value));
-    wrap.appendChild(custom);
+    // paste/type a colour code instead of using the RGB picker
+    const hex=document.createElement('input');
+    hex.type='text'; hex.className='swatch-hex'; hex.placeholder='#hex'; hex.maxLength=7; hex.spellcheck=false;
+    hex.title='Paste or type a colour code, e.g. #ff8800';
+    const tryApplyHex=()=>{
+      let v=hex.value.trim(); if(!v) return;
+      if(v[0]!=='#') v='#'+v;
+      if(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)){ hex.classList.remove('bad'); applyColor(v); }
+      else hex.classList.add('bad');
+    };
+    hex.addEventListener('input',tryApplyHex);
+    hex.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tryApplyHex(); } });
+    wrap.appendChild(hex);
 
     $('colorMode').addEventListener('change',e=>{
       stage.classList.toggle('color-mode',e.target.checked);
