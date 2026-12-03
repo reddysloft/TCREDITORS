@@ -120,6 +120,8 @@ check<!doctype html>
     /* 5th-generation cells only appear when a 5-generation template is selected */
     .gen5-col{display:none}
     body.show-gen5 .gen5-col{display:flex}
+    /* hide the great-grandparent column for 3-generation templates */
+    body.hide-gen4 .tcol-3{display:none}
     .num-cell{background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:10px}
     .num-cell-label{display:block;font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
     .cell-actions{display:none;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
@@ -198,6 +200,10 @@ check<!doctype html>
     body.tpl3 .ov-title .ov-text{color:#fff}
     /* Template 3 shows the fancier details at the top, centered under the pedigree number */
     body.tpl3 .ov-footer .ov-text{text-align:center}
+    /* Template 5 shows the fancier details in the top-right header band, right-aligned */
+    body.tpl5 .ov-footer .ov-text{text-align:right}
+    /* Template 5 has no pedigree-number title on top */
+    body.tpl5 #ov-title{display:none}
     .ov-footer .ov-text{font-size:1.45cqw;line-height:1.25}
     .ov-footer .ft-loft{font-weight:700;font-size:1.25em}
     .ov-footer .ft-b{font-weight:700}
@@ -330,6 +336,9 @@ check<!doctype html>
           </button>
           <button class="dropdown-item" role="menuitem" data-template="template-4.png" data-name="Template 4">
             <img src="template-4.png" alt="" class="tpl-thumb" /><span>Template 4</span>
+          </button>
+          <button class="dropdown-item" role="menuitem" data-template="template-5.png" data-name="Template 5">
+            <img src="template-5.png" alt="" class="tpl-thumb" /><span>Template 5</span>
           </button>
           <button class="dropdown-item" role="menuitem" data-template="" data-name="None">
             <span class="tpl-thumb tpl-none">✕</span><span>None</span>
@@ -534,6 +543,22 @@ check<!doctype html>
         mmfm:{left:78,top:81,  width:20,height:5},
         mmmf:{left:78,top:87.5,width:20,height:5},
         mmmm:{left:78,top:93,  width:20,height:5},
+      }
+    },
+    // Template 5 — 3-generation pedigree, 7 boxes (subject + 2 parents + 4 grandparents).
+    'template-5.png': {
+      title:'PEDIGREE : ',
+      pos:{
+        logo:{left:3,top:5.5,width:18,height:7.5},
+        title:{left:24,top:6,width:28,height:6.5},
+        footer:{left:54,top:5,width:44,height:8.5},
+        subject:{left:5,top:45,width:26,height:31},
+        f:{left:38,top:26,width:27,height:35},
+        m:{left:38,top:62,width:27,height:35},
+        ff:{left:72,top:27,width:26,height:16},
+        fm:{left:72,top:45,width:26,height:16},
+        mf:{left:72,top:63,width:26,height:16},
+        mm:{left:72,top:81,width:26,height:16},
       }
     }
   };
@@ -1262,8 +1287,11 @@ check<!doctype html>
     // reveal the 5th-generation input cells only for 5-generation templates
     const gen5 = !!(current && TEMPLATES[current] && TEMPLATES[current].pos.ffff);
     document.body.classList.toggle('show-gen5', gen5);
+    // hide great-grandparent cells for 3-generation templates (those without 'fff')
+    document.body.classList.toggle('hide-gen4', !!current && !(TEMPLATES[current] && TEMPLATES[current].pos.fff));
     const isT3 = current===TPL3_FILE;
     document.body.classList.toggle('tpl3', isT3);
+    document.body.classList.toggle('tpl5', current==='template-5.png');
     const t3ctrl=$('tpl3ColorCtrl'); if(t3ctrl) t3ctrl.style.display=isT3?'block':'none';
     if(current){
       stageImg.style.display='block';stageEmpty.style.display='none';
